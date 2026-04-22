@@ -1,0 +1,38 @@
+{
+  "version": "1.0",
+  "run_id": "checkout-smoke-ci",
+  "target": {
+    "base_url": "http://127.0.0.1:4173",
+    "start_path": "/"
+  },
+  "policy": {
+    "allowed_hosts": ["127.0.0.1:4173"],
+    "max_duration_ms": 60000,
+    "stop_on_failure": true,
+    "record_video": true,
+    "capture_screenshots": "on-failure"
+  },
+  "context": {
+    "environment": "ci-fixture"
+  },
+  "flows": [
+    {
+      "id": "checkout-smoke",
+      "description": "Verify a product can be added to cart and checkout can be opened.",
+      "steps": [
+        { "action": "goto", "path": "/products" },
+        { "action": "assert_visible", "selector": "[data-testid='product-grid']" },
+        { "action": "click", "selector": "[data-testid='add-to-cart']" },
+        { "action": "click", "selector": "[data-testid='cart-link']" },
+        { "action": "assert_text", "selector": "[data-testid='cart-count']", "equals": "1" },
+        { "action": "click", "selector": "[data-testid='checkout-link']" },
+        { "action": "assert_url", "path": "/checkout" }
+      ]
+    }
+  ],
+  "outputs": {
+    "json_report": true,
+    "junit_xml": true,
+    "video": true
+  }
+}

@@ -1,0 +1,46 @@
+name: Browser Verify
+
+on:
+  pull_request:
+
+jobs:
+  browser-verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Install Playwright Chromium
+        run: npx playwright install --with-deps chromium
+
+      - name: Build
+        run: npm run build
+
+      - name: Start checkout fixture
+        run: |
+          node examples/fixture-server.mjs &
+          for i in {1..20}; do
+            curl --fail http://127.0.0.1:4173/products && exit 0
+            sleep 1
+          done
+          exit 1
+
+      - name: Run browser verification
+        run: npx runner ./examples/checkout-smoke.ci.json
+
+      - name: Upload browser verification artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: browser-verification-artifacts
+          path: |
+            artifacts/**/*
